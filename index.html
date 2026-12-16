@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stephin Liji — Generative AI Engineer</title>
+<meta name="claude:search" content="A dark, cinematic personal portfolio for a generative AI engineer who builds LLM apps and agents and makes AI films. It opens on soft grey blobs that merge into one lit sphere with a line of text over it, a portrait resolves out of noise like a diffusion model, then the page scrolls through about, work, experience, a noise lab, skills and contact, with ambient background music generated in the browser. Resembles an award-style developer portfolio or creative resume site.">
+<meta name="description" content="Stephin Liji — Generative AI engineer in Kerala. LLM applications, agentic AI and MCP, and generative media.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+Malayalam:wght@600&family=Noto+Sans+Devanagari:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0b0c;--bg2:#141416;--ink:#ecebe6;--mute:#8d8b85;--line:#2a2a2d;--hot:#ff4d2e;--disp:"Archivo","Noto Sans Malayalam","Noto Sans Devanagari",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo",system-ui,sans-serif;font-stretch:100%;font-variation-settings:'wdth' 100;overflow-x:clip}
+body.lock{overflow:hidden}
+h1,h2,h3{font-family:var(--disp);line-height:1.02;margin:0;font-weight:800}
+a{color:inherit}
+.mono{font:500 12.5px/1.5 var(--mono);color:var(--mute)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.rv{opacity:0;transform:translateY(28px);transition:opacity .9s cubic-bezier(.2,.7,.1,1),transform .9s cubic-bezier(.2,.7,.1,1)}
+.rv.in{opacity:1;transform:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style>
+</head>
+<body class="lock">
+
+<style>
+/* grain over everything */
+.grain{position:fixed;inset:-50%;z-index:90;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1s steps(4) infinite}
+@keyframes gr{0%{transform:translate(0,0)}25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-3%,-2%)}}
+/* preloader */
+#pre{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;transition:opacity .9s,visibility .9s}
+#pre.gone{opacity:0;visibility:hidden}
+#pre .in{display:grid;justify-items:center;gap:18px;padding:20px;text-align:center}
+#preC{width:min(340px,70vw);aspect-ratio:760/622;image-rendering:pixelated}
+#preStep{font:600 13px var(--mono);letter-spacing:.02em}
+#preBar{width:min(340px,70vw);height:2px;background:var(--line);overflow:hidden}
+#preBar i{display:block;height:100%;width:0;background:var(--hot)}
+#preBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;opacity:0;transition:opacity .6s;pointer-events:none}
+#preBtns.on{opacity:1;pointer-events:auto}
+.pill{min-height:44px;padding:0 20px;border-radius:99px;border:1px solid var(--line);background:transparent;cursor:pointer;font:600 14px var(--mono);transition:background .25s,color .25s,border-color .25s}
+.pill:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill.hot{background:var(--hot);border-color:var(--hot);color:#140502}
+.pill.hot:hover{background:var(--ink);border-color:var(--ink)}
+</style>
+<div class="grain" aria-hidden="true"></div>
+<div id="pre" role="dialog" aria-label="Loading">
+  <div class="in">
+    <canvas id="preC" width="190" height="156" aria-hidden="true"></canvas>
+    <div id="preStep" class="mono">denoising · step 0 / 50</div>
+    <div id="preBar"><i></i></div>
+    <div id="preBtns">
+      <button class="pill hot" id="enterSound">Enter with sound</button>
+      <button class="pill" id="enterQuiet">Enter quietly</button>
+    </div>
+  </div>
+</div>
+
+<style>
+/* top status strip + nav */
+#top{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;mix-blend-mode:difference;color:#fff}
+#top .logo{font:800 18px var(--disp);font-stretch:125%;font-variation-settings:'wdth' 125;text-decoration:none;letter-spacing:-.01em}
+#top nav{display:flex;gap:18px;flex-wrap:wrap}
+#top nav a{font:600 13px var(--mono);text-decoration:none;opacity:.85}
+#top nav a:hover{opacity:1;text-decoration:underline}
+#status{position:fixed;bottom:14px;left:20px;right:20px;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:12px;pointer-events:none}
+#status>*{pointer-events:auto}
+.chip{font:600 11.5px var(--mono);padding:6px 10px;border:1px solid var(--line);border-radius:99px;background:rgba(11,11,12,.7);backdrop-filter:blur(6px);color:var(--mute);white-space:nowrap}
+.chip b{color:var(--ink);font-weight:600}
+#snd{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;cursor:pointer}
+#snd .bars{display:flex;gap:2px;align-items:flex-end;height:12px}
+#snd .bars i{width:2px;height:3px;background:var(--ink);transition:height .2s}
+#snd.on .bars i{animation:eq 1s ease-in-out infinite}
+#snd.on .bars i:nth-child(2){animation-delay:-.3s}#snd.on .bars i:nth-child(3){animation-delay:-.6s}#snd.on .bars i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+@media(max-width:720px){#top nav{display:none}.hideS{display:none}#status{left:auto;bottom:10px;right:10px}#snd{min-height:40px;padding:0 12px}.scrollHint{display:none}}
+</style>
+<header id="top">
+  <a class="logo" href="#hero">S/L</a>
+  <nav aria-label="Sections"><a href="#about">About</a><a href="#work">Work</a><a href="#exp">Experience</a><a href="#lab">Lab</a><a href="#contact">Contact</a></nav>
+</header>
+<div id="status">
+  <span class="chip hideS">KANNUR, KERALA · <b id="clock">--:--</b> IST</span>
+  <button class="chip" id="snd" aria-pressed="false" aria-label="Background music"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sndT">Sound off</span></button>
+</div>
+
+<main>
+<style>
+#intro{position:relative;height:100svh;min-height:520px;overflow:hidden;background:var(--bg)}
+#blobs{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:pointer;touch-action:pan-y}
+#blobFallback{position:absolute;left:50%;top:50%;width:min(62vh,70vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 32% 28%,#c9c8c4,#6b6a67 45%,#1a1a1b 75%);display:none}
+#intro .line{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,760px);text-align:center;font:400 clamp(18px,2.1vw,26px)/1.5 var(--disp);color:#fff;mix-blend-mode:difference;opacity:0;transition:opacity 1.4s 1.6s;pointer-events:none}
+body.ready #intro .line{opacity:1}
+#intro .line a{text-decoration:none;white-space:nowrap;pointer-events:auto}
+#intro .line a i{display:inline-block;width:.55em;height:.55em;border-radius:50%;background:#fff;margin-left:.3em;vertical-align:.05em;transition:transform .3s}
+#intro .line a:hover i{transform:scale(1.6)}
+#intro .line a:hover{text-decoration:underline;text-underline-offset:4px}
+#intro .hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:600 11px var(--mono);color:var(--mute);letter-spacing:.08em}
+@media(max-width:720px){#intro .hint{display:none}}
+</style>
+<section id="intro" aria-label="Opening">
+  <canvas id="blobs" role="img" aria-label="Soft grey blobs drifting together and merging into one sphere"></canvas>
+  <div id="blobFallback" aria-hidden="true"></div>
+  <p class="line">Engineer by day, filmmaker by prompt. <a href="#work">See the work<i></i></a> or <a href="#about">read the story<i></i></a></p>
+  <div class="hint" aria-hidden="true">MOVE · CLICK TO SPLIT · SCROLL</div>
+</section>
+
+<style>
+#hero{min-height:100svh;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:end;gap:20px;padding:90px 20px 80px;max-width:1240px;margin:0 auto;position:relative}
+#hero .greet{font:600 clamp(20px,2.6vw,30px) var(--disp);color:var(--hot);height:1.5em;overflow:hidden;margin-bottom:14px}
+#hero .greet span{display:block;transition:transform .7s cubic-bezier(.7,0,.2,1)}
+#hero h1{font-size:clamp(60px,9vw,160px);font-stretch:62%;font-variation-settings:'wdth' 62;font-weight:900;letter-spacing:-.02em;text-transform:uppercase;line-height:.86}
+#hero h1 span{display:block;overflow:hidden}
+#hero h1 span i{display:block;font-style:normal;transform:translateY(105%);transition:transform 1.2s cubic-bezier(.7,0,.2,1)}
+body.ready #hero h1 span i{transform:none}
+body.ready #hero h1 span:nth-child(2) i{transition-delay:.12s}
+#hero .role{margin-top:22px;max-width:46ch;font-size:clamp(17px,1.6vw,20px);color:#cfcdc6}
+#hero .role b{color:var(--ink)}
+#hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.portraitBox{position:relative;align-self:stretch;display:grid;align-items:end}
+#heroC{width:100%;height:auto;aspect-ratio:760/622;display:block;image-rendering:auto}
+.portraitBox .cap{position:absolute;top:8%;right:0;text-align:right}
+.scrollHint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font:600 11px var(--mono);color:var(--mute);letter-spacing:.08em}
+#hero{grid-template-rows:minmax(0,1fr) auto}
+#amoeba{grid-column:1/-1;align-self:center;width:100%;height:clamp(150px,26vh,250px);display:block;touch-action:pan-y;cursor:pointer;opacity:0;transition:opacity 1.2s .4s}
+body.ready #amoeba{opacity:1}
+@media(max-width:860px){#amoeba{order:-2;height:130px}#hero{grid-template-columns:minmax(0,1fr);align-items:start;padding-top:80px}.portraitBox{order:-1;max-width:460px}.portraitBox .cap{display:none}}
+</style>
+<section id="hero" aria-label="Introduction">
+  <canvas id="amoeba" role="img" aria-label="An amoeba that reaches toward your pointer and jiggles when tapped"></canvas>
+  <div>
+    <div class="greet" aria-live="off"><span id="greetT">നമസ്കാരം</span></div>
+    <h1><span><i>Stephin</i></span><span><i>Liji</i></span></h1>
+    <p class="role"><b>Generative AI engineer.</b> I build LLM applications and agents, then use them to make images, films and voice.</p>
+    <div class="meta"><span class="chip">LLM apps</span><span class="chip">Agentic AI &amp; MCP</span><span class="chip">RAG</span><span class="chip">Generative media</span></div>
+  </div>
+  <div class="portraitBox">
+    <canvas id="heroC" width="760" height="622" role="img" aria-label="Portrait of Stephin Liji"></canvas>
+    <div class="cap mono">fig. 01<br>portrait, denoised<br>50 / 50 steps</div>
+  </div>
+  <div class="scrollHint" aria-hidden="true">SCROLL</div>
+</section>
+
+<style>
+.marq{border-block:1px solid var(--line);overflow:hidden;padding:18px 0;background:var(--bg)}
+.marq .tr{display:flex;width:max-content;gap:48px;animation:mq 38s linear infinite}
+.marq span{font:800 clamp(28px,4vw,52px)/1 var(--disp);font-stretch:62%;font-variation-settings:'wdth' 62;text-transform:uppercase;white-space:nowrap;color:var(--ink)}
+.marq span:nth-child(odd){color:transparent;-webkit-text-stroke:1px #6d6b66}
+@keyframes mq{to{transform:translateX(-50%)}}
+</style>
+<div class="marq" aria-hidden="true"><div class="tr" id="mq"></div></div>
+
+<style>
+section.blk{padding:120px 0}
+.kick{font:600 12.5px var(--mono);color:var(--hot);margin-bottom:22px;display:block}
+.big{font-size:clamp(34px,5.2vw,72px);font-stretch:75%;font-variation-settings:'wdth' 75;font-weight:800;letter-spacing:-.01em;max-width:16ch}
+#about .grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:60px;margin-top:50px}
+#about p{font-size:clamp(17px,1.5vw,19px);color:#cfcdc6;max-width:60ch;margin:0 0 18px}
+#about p b{color:var(--ink);font-weight:600}
+.facts{display:grid;gap:0;align-content:start;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--line)}
+.facts dt{font:600 12px var(--mono);color:var(--mute);padding-top:3px}
+.facts dd{margin:0}
+.halves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);margin-top:90px;border:1px solid var(--line)}
+.halves div{background:var(--bg);padding:34px 28px}
+.halves h3{font-size:clamp(26px,3vw,40px);font-stretch:70%;font-variation-settings:'wdth' 70;margin:10px 0 12px}
+.halves p{margin:0;color:#cfcdc6}
+@media(max-width:860px){#about .grid,.halves{grid-template-columns:minmax(0,1fr)}#about .grid{gap:30px}}
+</style>
+<section id="about" class="blk">
+  <div class="wrap">
+    <span class="kick">01 — About</span>
+    <h2 class="big rv">Half engineer, half filmmaker. Same models, both sides.</h2>
+    <div class="grid">
+      <div class="rv">
+        <p>I'm a generative AI engineer from Kannur, Kerala. I build <b>LLM applications, RAG pipelines and agentic workflows</b> in Python with LangChain and LangGraph, working across Claude, GPT-4 and open-source models like Mistral, Llama and Mixtral.</p>
+        <p>At <b>White Fox Media</b> I run generative media production. I connect Claude to MCP servers for Higgsfield and ElevenLabs, alongside Google Flow, Veo and Nano Banana, so image, video and voice come out of one workflow instead of a dozen tabs.</p>
+        <p>Before that I trained models the hard way: computer vision, CNNs, face recognition. One of those projects became a <b>Springer Nature</b> publication.</p>
+      </div>
+      <dl class="facts rv">
+        <div><dt>Now</dt><dd>Generative AI Specialist, White Fox Media, Infopark Kochi</dd></div>
+        <div><dt>Based in</dt><dd>Kannur, Kerala, India</dd></div>
+        <div><dt>Studied</dt><dd>B.Tech, AI &amp; Data Science Engineering, Vimal Jyothi Engineering College, 2020–2024</dd></div>
+        <div><dt>Published</dt><dd>Springer Nature, ICISAS 2023 proceedings, 2025</dd></div>
+        <div><dt>Languages</dt><dd>English, Malayalam, Tamil, Hindi</dd></div>
+      </dl>
+    </div>
+    <div class="halves rv">
+      <div><span class="mono">model side</span><h3>Engineering</h3><p>LLM apps, RAG and vector search, tool calling, agents, MCP, fine-tuning, and APIs in FastAPI and Flask.</p></div>
+      <div><span class="mono">media side</span><h3>Generative media</h3><p>AI video, images and voice for brands, with prompts that keep characters, style and brand consistent from shot to shot.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#work .head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}
+.proj{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;padding:56px 0;border-top:1px solid var(--line);align-items:center}
+.proj:last-child{border-bottom:1px solid var(--line)}
+.proj:nth-child(even) .viz{order:2}
+.viz{position:relative;aspect-ratio:16/10;background:var(--bg2);border-radius:6px;overflow:hidden}
+.viz canvas{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.viz .tag{position:absolute;left:12px;top:12px;font:600 11px var(--mono);color:var(--mute);background:rgba(11,11,12,.75);padding:4px 8px;border-radius:4px}
+.proj .no{font:600 13px var(--mono);color:var(--hot)}
+.proj h3{font-size:clamp(34px,4.6vw,64px);font-stretch:62%;font-variation-settings:'wdth' 62;text-transform:uppercase;margin:10px 0 6px;letter-spacing:-.01em}
+.proj .yr{font:600 13px var(--mono);color:var(--mute)}
+.proj p{color:#cfcdc6;margin:16px 0;max-width:52ch}
+.proj ul{margin:0 0 18px;padding-left:18px;color:#cfcdc6;max-width:54ch}
+.proj li{margin:4px 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font:600 11.5px var(--mono);padding:5px 9px;border:1px solid var(--line);border-radius:99px;color:#bdbbb4}
+.note{margin-top:18px}
+@media(max-width:860px){.proj{grid-template-columns:minmax(0,1fr);gap:22px}.proj:nth-child(even) .viz{order:0}}
+</style>
+<section id="work" class="blk">
+  <div class="wrap">
+    <div class="head"><div><span class="kick">02 — Selected work</span><h2 class="big rv">Things I've built and shipped.</h2></div><span class="mono">04 projects · 2023 → now</span></div>
+    <div id="projList" style="margin-top:50px"></div>
+    <p class="mono note">Project visuals are animated diagrams drawn in the browser. They'll be swapped for real footage.</p>
+  </div>
+</section>
+
+<style>
+.tl{margin-top:50px;display:grid;gap:0}
+.tl article{display:grid;grid-template-columns:12em minmax(0,1fr);gap:30px;padding:34px 0;border-top:1px solid var(--line)}
+.tl article:last-child{border-bottom:1px solid var(--line)}
+.tl h3{font-size:clamp(24px,2.6vw,34px);font-stretch:75%;font-variation-settings:'wdth' 75}
+.tl .org{color:var(--mute);margin:6px 0 14px;font-weight:500}
+.tl ul{margin:0;padding-left:18px;color:#cfcdc6;max-width:70ch}
+.tl li{margin:6px 0}
+@media(max-width:720px){.tl article{grid-template-columns:minmax(0,1fr);gap:8px}}
+</style>
+<section id="exp" class="blk" style="background:var(--bg2)">
+  <div class="wrap">
+    <span class="kick">03 — Experience</span>
+    <h2 class="big rv">Where I've worked.</h2>
+    <div class="tl">
+      <article class="rv"><span class="mono">May 2026 — now</span><div><h3>Generative AI Specialist</h3><div class="org">White Fox Media · Infopark, Kochi</div><ul>
+        <li>Produce AI video, image and voice for marketing and brand work with Google Flow, Veo, Nano Banana, Higgsfield and ElevenLabs.</li>
+        <li>Run generation through Claude with MCP servers for Higgsfield, ElevenLabs and other tools: one workflow, tool calls instead of separate apps.</li>
+        <li>Design and deploy LangChain and LangGraph pipelines for content generation, marketing operations and internal workflows.</li>
+        <li>Build agentic workflows with multi-step reasoning, tool use and conditional logic, and prototype RAG with creative and business teams.</li>
+      </ul></div></article>
+      <article class="rv"><span class="mono">Oct 2024 — Mar 2025</span><div><h3>Generative AI Engineer Intern</h3><div class="org">Technovalley Software India · Kochi</div><ul>
+        <li>Built LLM pipelines with GPT-4, Mistral 7B and Llama 2 through LangChain for client projects.</li>
+        <li>Built and deployed RAG systems on ChromaDB and FAISS for semantic document search.</li>
+        <li>Designed prompts for summarising, question answering and code generation with chain-of-thought and few-shot techniques.</li>
+        <li>Developed ML and LLM REST APIs in Flask and FastAPI.</li>
+      </ul></div></article>
+      <article class="rv"><span class="mono">2020 — 2024</span><div><h3>B.Tech, AI &amp; Data Science</h3><div class="org">Vimal Jyothi Engineering College · Kerala</div><ul>
+        <li>Coursework in advanced NLP, deep learning, computer vision, and data structures and algorithms.</li>
+      </ul></div></article>
+    </div>
+  </div>
+</section>
+
+<style>
+#lab .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:50px;align-items:center;margin-top:40px}
+#labC{width:100%;aspect-ratio:760/622;display:block;background:var(--bg2);border-radius:6px;image-rendering:pixelated}
+#lab p{color:#cfcdc6;max-width:48ch}
+.slider{margin-top:26px;display:grid;gap:10px}
+.slider input{width:100%;accent-color:var(--hot);height:44px}
+.slider .row{display:flex;justify-content:space-between}
+@media(max-width:860px){#lab .grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="lab" class="blk">
+  <div class="wrap">
+    <span class="kick">04 — Lab</span>
+    <h2 class="big rv">Play the model backwards.</h2>
+    <div class="grid">
+      <canvas id="labC" width="190" height="156" role="img" aria-label="Portrait at the chosen denoising step"></canvas>
+      <div class="rv">
+        <p>Image and video models start from pure noise and remove a little of it at every step until a picture is left. Drag the slider to walk my portrait through those steps.</p>
+        <p class="mono">It's a toy, not the real maths. A real model predicts the noise to remove at each step; here it's faked with pixels and static.</p>
+        <div class="slider">
+          <label for="steps" class="row mono"><span>step <b id="stepN" style="color:var(--ink)">25</b> / 50</span><span>more noise ← → cleaner</span></label>
+          <input id="steps" type="range" min="0" max="50" value="25">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+#stack{background:var(--bg2)}
+.groups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-top:50px}
+.groups div{background:var(--bg2);padding:26px 22px}
+.groups h3{font-size:20px;font-stretch:85%;font-variation-settings:'wdth' 85;margin-bottom:14px}
+.certs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;margin-top:80px}
+.certs ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.certs li{padding:14px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}
+.certs li span{color:var(--mute);font:500 12.5px var(--mono)}
+@media(max-width:860px){.groups{grid-template-columns:minmax(0,1fr)}.certs{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:861px) and (max-width:1100px){.groups{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="stack" class="blk">
+  <div class="wrap">
+    <span class="kick">05 — Toolkit</span>
+    <h2 class="big rv">What I work with.</h2>
+    <div class="groups" id="groups"></div>
+    <div class="certs">
+      <div class="rv"><h3 style="font-size:24px;font-stretch:80%;font-variation-settings:'wdth' 80;margin-bottom:16px">Certifications</h3><ul>
+        <li>Agentic AI with LangChain and LangGraph<span>IBM · Coursera · Mar 2026</span></li>
+        <li>Generative AI Expert Certification<span>Technovalley Software India · 2024–2025</span></li>
+        <li>Python Programming (PYTHON101x)<span>IIT BombayX · 2021</span></li>
+        <li>Linux Shell Programming (Linux101.1x)<span>IIT BombayX · 2021</span></li>
+      </ul></div>
+      <div class="rv"><h3 style="font-size:24px;font-stretch:80%;font-variation-settings:'wdth' 80;margin-bottom:16px">Publication</h3><ul>
+        <li>Walk-Through Attendance Marking System Using RFID and Face Recognition<span>Springer Nature · ICISAS 2023 proceedings · published Feb 2025</span></li>
+      </ul></div>
+    </div>
+  </div>
+</section>
+
+<style>
+#contact{padding:140px 0 120px;position:relative;overflow:hidden}
+#contact .say{font-size:clamp(56px,12vw,180px);font-stretch:62%;font-variation-settings:'wdth' 62;font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.02em}
+#contact .say em{font-style:normal;color:var(--hot)}
+.mail{display:inline-flex;align-items:center;gap:14px;margin-top:40px;font:700 clamp(18px,2.6vw,32px) var(--disp);font-stretch:85%;font-variation-settings:'wdth' 85;text-decoration:none;border-bottom:2px solid var(--hot);padding-bottom:6px;overflow-wrap:anywhere}
+.mail:hover{color:var(--hot)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:34px}
+.links a{text-decoration:none}
+footer{border-top:1px solid var(--line);padding:22px 20px 80px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;max-width:1240px;margin:0 auto}
+</style>
+<section id="contact">
+  <div class="wrap">
+    <span class="kick">06 — Contact</span>
+    <h2 class="say rv">Got an idea?<br><em>Let's generate it.</em></h2>
+    <a class="mail" href="mailto:stephinlijikochankal@gmail.com">stephinlijikochankal@gmail.com ↗</a>
+    <div class="links">
+      <button class="pill" id="copyMail">Copy email</button>
+      <a class="pill" style="display:inline-flex;align-items:center" href="https://linkedin.com/in/stephin-liji-37673926a" target="_blank" rel="noopener">LinkedIn ↗</a>
+      <a class="pill" style="display:inline-flex;align-items:center" href="https://github.com/stephinliji" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </div>
+</section>
+</main>
+<footer><span class="mono">© 2026 Stephin Liji · Kannur, Kerala</span><span class="mono">Music generated live in your browser · no tracks, no samples</span></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const HOT='#ff4d2e',INK='#ecebe6';
+
+/* ---------- content ---------- */
+const tools=["Claude","MCP","LangGraph","LangChain","RAG","Veo","Google Flow","Nano Banana","Higgsfield","ElevenLabs","FastAPI","YOLOv8","PyTorch","Pinecone"];
+$('mq').innerHTML=[...tools,...tools].map(t=>`<span>${t}</span>`).join('');
+
+const projects=[
+ {no:"01",t:"Generative media studio",yr:"White Fox Media · 2026 → now",viz:"media",
+  p:"Brand videos, images and voice-overs, all produced from one Claude workflow.",
+  li:["Claude calls MCP servers for Higgsfield and ElevenLabs, so generation is just tool calls.","Google Flow, Veo and Nano Banana for keyframes and shots.","Prompts lock subject, lighting, camera movement and pacing so characters and brands stay consistent."],
+  tags:["Claude","MCP","Veo","Flow","Nano Banana","Higgsfield","ElevenLabs"]},
+ {no:"02",t:"FixBot",yr:"2025",viz:"fix",
+  p:"An AI device-repair assistant. Describe the problem, upload a photo, get step-by-step fixes.",
+  li:["React and TypeScript front end, Python and Flask back end.","Mixtral-8x7B-Instruct through LangChain to understand the complaint.","YOLOv8 finds hardware defects in uploaded images and video, and both signals combine into one repair guide."],
+  tags:["React","TypeScript","Flask","Mixtral","YOLOv8","LangChain"]},
+ {no:"03",t:"Walk-through attendance",yr:"2024 · published",viz:"face",
+  p:"Attendance you don't stop for: an RFID tap identifies you, a camera confirms it's really you.",
+  li:["Face detection, embedding extraction and database checks to stop proxy attendance.","Accepted at ICISAS 2023 and published in Springer Nature proceedings in February 2025."],
+  tags:["Python","OpenCV","Face recognition","RFID","Embeddings"]},
+ {no:"04",t:"Abnormal behaviour detection",yr:"2023",viz:"cctv",
+  p:"A CNN that watches CCTV footage and flags unusual behaviour.",
+  li:["Trained with TensorFlow and Keras, with OpenCV for video processing.","A TensorFlow.js prototype runs inference right in the browser."],
+  tags:["TensorFlow","Keras","OpenCV","CNN","TensorFlow.js"]}
+];
+$('projList').innerHTML=projects.map(p=>`<article class="proj">
+  <div class="viz rv"><canvas data-viz="${p.viz}"></canvas><span class="tag">${p.viz==='media'?'prompt → frame':p.viz==='fix'?'yolov8 · detections':p.viz==='face'?'face embedding · match':'cnn · anomaly score'}</span></div>
+  <div class="rv"><span class="no">${p.no}</span><h3>${p.t}</h3><span class="yr">${p.yr}</span><p>${p.p}</p><ul>${p.li.map(l=>`<li>${l}</li>`).join('')}</ul><div class="tags">${p.tags.map(t=>`<span>${t}</span>`).join('')}</div></div>
+</article>`).join('');
+
+const groups=[
+ ["Generative AI & LLMs",["Claude","GPT-4","Mistral 7B","Llama 2","Mixtral-8x7B","Hugging Face","Prompt engineering","Fine-tuning"]],
+ ["Agents & tool use",["MCP","Tool calling","Agentic AI","LangChain","LangGraph"]],
+ ["Generative media",["Google Flow","Veo","Nano Banana","Higgsfield","ElevenLabs"]],
+ ["RAG & vector search",["ChromaDB","FAISS","Pinecone","Embeddings","Semantic search"]],
+ ["ML & computer vision",["PyTorch","TensorFlow","Keras","scikit-learn","YOLOv8","OpenCV"]],
+ ["Build & ship",["Python","SQL","FastAPI","Flask","React","TypeScript","Docker","AWS","GitHub Actions","Linux"]]
+];
+$('groups').innerHTML=groups.map(([h,t])=>`<div class="rv"><h3>${h}</h3><div class="tags">${t.map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+
+/* ---------- portrait + denoise renderer ---------- */
+const img=new Image(); img.src='portrait.webp';
+const off=document.createElement('canvas'); off.width=760; off.height=622;
+let ready=false;
+img.onload=()=>{off.getContext('2d').drawImage(img,0,0,760,622);ready=true};
+
+// draw portrait at a denoising step t in [0,1] (0 = pure noise, 1 = clean)
+function denoise(ctx,W,H,t){
+  ctx.clearRect(0,0,W,H);
+  if(ready){
+    const px=Math.max(1,Math.round((1-t)**2*28)); // blocky early, sharp late
+    const sw=Math.max(1,Math.round(W/px)), sh=Math.max(1,Math.round(H/px));
+    ctx.imageSmoothingEnabled=false;
+    const tmp=denoise.tmp||(denoise.tmp=document.createElement('canvas'));
+    tmp.width=sw;tmp.height=sh;const tc=tmp.getContext('2d');tc.imageSmoothingEnabled=true;tc.clearRect(0,0,sw,sh);tc.drawImage(off,0,0,sw,sh);
+    ctx.globalAlpha=Math.min(1,t*1.4);ctx.drawImage(tmp,0,0,W,H);ctx.globalAlpha=1;
+  }
+  // static noise layer
+  const n=1-t; if(n<=0.01)return;
+  const id=ctx.getImageData(0,0,W,H),d=id.data;
+  for(let i=0;i<d.length;i+=4){
+    if(Math.random()>n*0.9+0.05)continue;
+    const v=Math.random()*255;
+    const a=d[i+3]/255;
+    d[i]=d[i+1]=d[i+2]=v*n+d[i]*(1-n);
+    d[i+3]=Math.max(d[i+3],255*n*(0.35+0.65*(1-a)));
+  }
+  ctx.putImageData(id,0,0);
+}
+
+/* ---------- preloader ---------- */
+const preC=$('preC').getContext('2d',{willReadFrequently:true});
+let step=0;const T0=performance.now();
+function preTick(){
+  const el=performance.now()-T0;
+  const target=Math.min(50,Math.floor(el/2400*50));
+  if(ready||el>6000)step=target; else step=Math.min(target,20);
+  denoise(preC,190,156,step/50);
+  $('preStep').textContent=`denoising · step ${step} / 50`;
+  $('preBar').firstElementChild.style.width=step*2+'%';
+  if(step<50)requestAnimationFrame(preTick);
+  else{$('preStep').textContent='done · 50 / 50 steps';$('preBtns').classList.add('on');$('enterSound').focus()}
+}
+requestAnimationFrame(preTick);
+
+function enter(withSound){
+  $('pre').classList.add('gone');document.body.classList.remove('lock');document.body.classList.add('ready');
+  heroReveal();
+  if(withSound)music.start();
+}
+$('enterSound').onclick=()=>enter(true);
+$('enterQuiet').onclick=()=>enter(false);
+
+/* ---------- hero portrait: denoise in, then subtle live grain on hover ---------- */
+const heroCv=$('heroC'),heroC=heroCv.getContext('2d',{willReadFrequently:true});
+function heroReveal(){
+  const s=performance.now(),D=reduce?1:1600;
+  (function f(){const t=Math.min(1,(performance.now()-s)/D);denoise(heroC,760,622,1-(1-t)**3);if(t<1)requestAnimationFrame(f)})();
+}
+let heroBusy=false;
+heroCv.addEventListener('pointerenter',()=>{
+  if(heroBusy||reduce)return;heroBusy=true;const s=performance.now();
+  (function f(){const k=(performance.now()-s)/700;const t=k<.5?1-k*0.9:0.55+(k-.5)*0.9;denoise(heroC,760,622,Math.min(1,t));if(k<1)requestAnimationFrame(f);else{denoise(heroC,760,622,1);heroBusy=false}})();
+  music.blip(660);
+});
+
+/* ---------- amoeba: wobbling blob that reaches for the pointer ---------- */
+{
+ const am=$('amoeba'),ac=am.getContext('2d');let AW=0,AH=0,dpr=1,bx=null,by=0,px=-1e4,py=-1e4,poke=0,shown=true;
+ function size(){dpr=Math.min(2,devicePixelRatio||1);const r=am.getBoundingClientRect();AW=r.width;AH=r.height;am.width=Math.round(AW*dpr);am.height=Math.round(AH*dpr);if(bx===null)bx=AW/2;by=AH/2}
+ size();addEventListener('resize',size);
+ new IntersectionObserver(es=>{shown=es[0].isIntersecting}).observe(am);
+ addEventListener('pointermove',e=>{const r=am.getBoundingClientRect();px=e.clientX-r.left;py=e.clientY-r.top});
+ document.addEventListener('pointerleave',()=>{px=py=-1e4});
+ am.addEventListener('pointerdown',()=>{poke=1;music.blip(330)});
+ const gr=[...Array(16)].map((_,i)=>[rnd(i+200)*Math.PI*2,Math.sqrt(rnd(i+300))*.68,rnd(i+400)*6]);
+ function frame(now){
+  requestAnimationFrame(frame);if(!shown||!AW)return;
+  const t=reduce?0:now,R=Math.min(AH*.34,AW*.2,105);
+  const d=Math.hypot(px-bx,py-by),pull=Math.max(0,Math.min(1,1-(d-R)/(R*4))),a0=Math.atan2(py-by,px-bx);
+  if(pull>0)bx+=(Math.max(R*1.6,Math.min(AW-R*1.6,px))-bx)*.015;
+  poke*=.965;
+  const N=72,pts=[];
+  for(let i=0;i<N;i++){const a=i/N*Math.PI*2;let df=Math.atan2(Math.sin(a-a0),Math.cos(a-a0));
+   let r=R*(1+.09*Math.sin(3*a+t*.0011)+.06*Math.sin(5*a-t*.0017+1)+.035*Math.sin(7*a+t*.0023+2));
+   r+=R*.6*pull*Math.exp(-df*df/.16)+R*.13*poke*Math.sin(9*a+now*.02);
+   pts.push([bx+Math.cos(a)*r,by+Math.sin(a)*r])}
+  ac.setTransform(dpr,0,0,dpr,0,0);ac.clearRect(0,0,AW,AH);
+  ac.beginPath();const m=(p,q)=>[(p[0]+q[0])/2,(p[1]+q[1])/2];let s=m(pts[N-1],pts[0]);ac.moveTo(s[0],s[1]);
+  for(let i=0;i<N;i++){const q=m(pts[i],pts[(i+1)%N]);ac.quadraticCurveTo(pts[i][0],pts[i][1],q[0],q[1])}
+  ac.closePath();ac.fillStyle='#141416';ac.fill();ac.lineWidth=1.5;ac.strokeStyle=INK;ac.stroke();
+  ac.fillStyle='#6d6b66';gr.forEach(([a,k,ph])=>{const w=a+Math.sin(t*.0006+ph)*.4;ac.fillRect(bx+Math.cos(w)*R*k-1,by+Math.sin(w)*R*k-1,2.5,2.5)});
+  const nx=bx+Math.cos(a0)*R*.2*pull,ny=by+Math.sin(a0)*R*.2*pull;
+  ac.beginPath();ac.arc(nx,ny,R*.2*(1+.05*Math.sin(t*.003)),0,Math.PI*2);ac.fillStyle=HOT;ac.fill();
+ }
+ requestAnimationFrame(frame);
+}
+
+/* ---------- intro: WebGL metaballs that merge into one sphere ---------- */
+{
+ const cv=$('blobs'),gl=cv.getContext('webgl',{antialias:false,alpha:false});
+ if(!gl){$('blobFallback').style.display='block'}else{
+  const vs='attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const fs=`precision highp float;uniform vec2 R;uniform float T,M;uniform vec2 L;uniform vec3 P;uniform float PS;
+  float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+  float map(vec3 p){
+   float d=length(p)-mix(.5,1.05,M);
+   for(int i=0;i<5;i++){float f=float(i);
+    vec3 dir=normalize(vec3(cos(f*2.4+.7),sin(f*1.7+1.3)*.85,sin(f*1.1+.2)*.7));
+    float off=1.55+.45*fract(f*.618);
+    vec3 c=dir*off*(1.-M)+.07*(1.-M*.6)*vec3(sin(T*.5+f*1.3),cos(T*.43+f*2.1),sin(T*.37+f));
+    float r=mix(.28+.14*fract(f*.37+.2),.9,M);
+    d=smin(d,length(p-c)-r,mix(.25,.55,M));}
+   d=smin(d,length(p-P)-.3*PS,.6*PS+.02);
+   return d;}
+  vec3 nrm(vec3 p){vec2 e=vec2(.002,-.002);return normalize(e.xyy*map(p+e.xyy)+e.yyx*map(p+e.yyx)+e.yxy*map(p+e.yxy)+e.xxx*map(p+e.xxx));}
+  float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+  void main(){
+   vec2 uv=(gl_FragCoord.xy-.5*R)/R.y;
+   vec3 ro=vec3(0.,0.,4.3),rd=normalize(vec3(uv,-1.35));
+   vec3 bg=vec3(.043,.043,.047),col=bg;float t=0.;bool hit=false;
+   for(int i=0;i<70;i++){vec3 p=ro+rd*t;float d=map(p);if(d<.002){hit=true;break;}t+=d;if(t>9.)break;}
+   if(hit){vec3 p=ro+rd*t,n=nrm(p);
+    vec3 l=normalize(vec3(L.x*1.4-.5,L.y*1.2+.55,.75));
+    float dif=max(dot(n,l),0.);
+    float wrap=max((dot(n,l)+.35)/1.35,0.);
+    float shade=.035+.78*pow(dif,1.15)+.07*wrap;
+    float rim=pow(1.-max(dot(n,-rd),0.),3.)*.05;
+    col=vec3(shade+rim)*vec3(.95,.94,.92);}
+   float g=hash(gl_FragCoord.xy+fract(T*7.)*91.)-.5;
+   col+=g*(hit?.09:.035);
+   gl_FragColor=vec4(col,1.);}`;
+  function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o}
+  try{
+   const pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,vs));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,fs));gl.linkProgram(pr);gl.useProgram(pr);
+   const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+   const loc=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+   const uR=gl.getUniformLocation(pr,'R'),uT=gl.getUniformLocation(pr,'T'),uM=gl.getUniformLocation(pr,'M'),uL=gl.getUniformLocation(pr,'L'),uP=gl.getUniformLocation(pr,'P'),uPS=gl.getUniformLocation(pr,'PS');
+   let W=0,H=0,shown=true,start=null,lx=0,ly=0,tx=0,ty=0,m=0;
+   function size(){const r=cv.getBoundingClientRect(),s=Math.min(1.5,(devicePixelRatio||1))*.6;W=Math.max(2,Math.round(r.width*s));H=Math.max(2,Math.round(r.height*s));cv.width=W;cv.height=H;gl.viewport(0,0,W,H)}
+   size();addEventListener('resize',size);
+   new IntersectionObserver(es=>{shown=es[0].isIntersecting}).observe(cv);
+   // pointer blob: follows the pointer on the sphere's plane and melts into it when close
+   let over=false,wx=0,wy=0,px=0,py=0,ps=0,burst=0;
+   function toWorld(e){const r=cv.getBoundingClientRect(),k=4.3/1.35;wx=(e.clientX-r.left-r.width/2)/r.height*k;wy=-(e.clientY-r.top-r.height/2)/r.height*k}
+   addEventListener('pointermove',e=>{tx=e.clientX/innerWidth-.5;ty=.5-e.clientY/innerHeight;if(over)toWorld(e)});
+   cv.addEventListener('pointerenter',e=>{over=true;toWorld(e);px=wx;py=wy});
+   cv.addEventListener('pointerleave',()=>{over=false});
+   cv.addEventListener('pointerdown',e=>{toWorld(e);if(!over){over=true;px=wx;py=wy}burst=1;music.blip(196);setTimeout(()=>music.blip(294),120)});
+   const intro=$('intro');
+   function frame(now){
+    requestAnimationFrame(frame);if(!shown)return;
+    if(document.body.classList.contains('ready')&&start===null)start=now;
+    const k=start===null?0:Math.min(1,(now-start)/2800),ease=reduce?1:1-Math.pow(1-k,3);
+    const sc=Math.max(0,Math.min(1,-intro.getBoundingClientRect().top/intro.offsetHeight));
+    burst*=reduce?0:.965;
+    const target=ease*(1-sc*.95)*(1-burst*.85);m+=(target-m)*(reduce?1:burst>.5?.25:.08);
+    ps+=((over&&start!==null?1:0)-ps)*.08;px+=(wx-px)*.12;py+=(wy-py)*.12;
+    gl.uniform3f(uP,px,py,.35);gl.uniform1f(uPS,ps);
+    lx+=(tx-lx)*.05;ly+=(ty-ly)*.05;
+    gl.uniform2f(uR,W,H);gl.uniform1f(uT,reduce?0:now/1000);gl.uniform1f(uM,m);gl.uniform2f(uL,lx,ly);
+    gl.drawArrays(gl.TRIANGLES,0,3);
+   }
+   requestAnimationFrame(frame);
+  }catch(err){console.error(err);cv.style.display='none';$('blobFallback').style.display='block'}
+ }
+}
+
+/* ---------- greetings ---------- */
+const greets=["നമസ്കാരം","Hello","नमस्ते","Hello, world"];let gi=0;
+setInterval(()=>{if(document.hidden)return;const s=$('greetT');s.style.transform='translateY(-110%)';setTimeout(()=>{gi=(gi+1)%greets.length;s.textContent=greets[gi];s.style.transition='none';s.style.transform='translateY(110%)';requestAnimationFrame(()=>{s.style.transition='';s.style.transform='none'})},700)},2600);
+
+/* ---------- clock ---------- */
+function clock(){try{$('clock').textContent=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}).format(new Date())}catch(e){}}
+clock();setInterval(clock,15000);
+
+/* ---------- reveal on scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rv').forEach(el=>io.observe(el));
+
+/* ---------- lab slider ---------- */
+const labC=$('labC').getContext('2d',{willReadFrequently:true});
+function lab(){const v=+$('steps').value;$('stepN').textContent=v;denoise(labC,190,156,v/50)}
+$('steps').addEventListener('input',()=>{lab();music.blip(220+(+$('steps').value)*12)});
+(function waitImg(){if(ready)lab();else setTimeout(waitImg,100)})();
+
+/* ---------- project visuals: small pixel animations drawn per project ---------- */
+const vizzes=[...document.querySelectorAll('canvas[data-viz]')];
+const visible=new Set();
+const vio=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?visible.add(e.target):visible.delete(e.target)));
+vizzes.forEach(c=>{c.width=160;c.height=100;vio.observe(c)});
+function rnd(s){const x=Math.sin(s*999.1)*43758.5;return x-Math.floor(x)}
+const draw={
+ media(c,t){ // noise → gradient frame, looping like a generation
+   const W=160,H=100,k=(t/4000)%1,q=Math.min(1,k*1.5);
+   for(let y=0;y<H;y+=4)for(let x=0;x<W;x+=4){
+     const sky=y<55, sun=Math.hypot(x-110,y-48)<14, hill=y>60+Math.sin(x/18)*6;
+     let col=sun?[255,77,46]:hill?[40,40,44]:sky?[30+y,30+y,36+y]:[60,60,64];
+     const n=Math.random()*255;
+     c.fillStyle=`rgb(${col.map(v=>Math.round(v*q+n*(1-q))).join(',')})`;c.fillRect(x,y,4,4);
+   }
+   c.fillStyle=INK;c.font='8px monospace';c.fillText(`step ${Math.round(q*50)}/50`,6,H-6);
+ },
+ fix(c,t){
+   c.fillStyle='#141416';c.fillRect(0,0,160,100);
+   c.fillStyle='#2a2a2d';c.fillRect(30,18,100,64);c.fillStyle='#1d1d20';c.fillRect(36,24,88,52); // device
+   c.fillStyle='#3a3a3e';for(let i=0;i<5;i++)c.fillRect(44+i*16,64,8,6);
+   const boxes=[[52,30,22,16,'crack .91'],[96,58,22,14,'port .84'],[38,62,14,12,'key .77']];
+   const k=Math.floor(t/900)%4;
+   boxes.slice(0,k).forEach(([x,y,w,h,l])=>{c.strokeStyle=HOT;c.lineWidth=1;c.strokeRect(x+.5,y+.5,w,h);c.fillStyle=HOT;c.fillRect(x,y-8,l.length*4.4,8);c.fillStyle='#140502';c.font='7px monospace';c.fillText(l,x+1,y-2)});
+ },
+ face(c,t){
+   c.fillStyle='#141416';c.fillRect(0,0,160,100);
+   const pts=[];for(let i=0;i<46;i++){const a=rnd(i)*Math.PI*2,r=Math.sqrt(rnd(i+50));pts.push([58+Math.cos(a)*r*24,50+Math.sin(a)*r*30])}
+   const scan=(t/18)%100;
+   pts.forEach(([x,y])=>{c.fillStyle=Math.abs(y-scan)<10?HOT:'#6d6b66';c.fillRect(x|0,y|0,2,2)});
+   c.strokeStyle='#2a2a2d';c.strokeRect(30.5,14.5,56,72);
+   c.fillStyle=HOT;c.fillRect(30,scan,56,1);
+   for(let i=0;i<8;i++){const v=rnd(i+Math.floor(t/1500));c.fillStyle=i%3?'#6d6b66':INK;c.fillRect(104,18+i*8,Math.round(v*44),4)}
+   c.fillStyle=INK;c.font='7px monospace';c.fillText(Math.floor(t/1500)%2?'match ✓ 0.97':'embedding…',104,92);
+ },
+ cctv(c,t){
+   c.fillStyle='#141416';c.fillRect(0,0,160,100);
+   const f=Math.floor(t/300);
+   for(let i=0;i<4;i++){const x=6+(i%2)*76,y=6+Math.floor(i/2)*46;c.fillStyle='#1d1d20';c.fillRect(x,y,72,42);
+     for(let p=0;p<3;p++){const px=x+8+((f*(p+1)*3+p*20+i*13)%56),py=y+24-(p%2)*6;c.fillStyle=(i===2&&p===1)?HOT:'#6d6b66';c.fillRect(px,py,3,7)}
+     if(i===2&&f%6<4){c.strokeStyle=HOT;c.strokeRect(x+.5,y+.5,71,41);c.fillStyle=HOT;c.font='7px monospace';c.fillText('anomaly 0.88',x+4,y+10)}
+     c.fillStyle='#6d6b66';c.font='6px monospace';c.fillText('CAM '+(i+1),x+4,y+39)}
+ }
+};
+function vizLoop(t){
+  visible.forEach(cv=>{const c=cv.getContext('2d');c.imageSmoothingEnabled=false;draw[cv.dataset.viz](c,reduce?2600:t)});
+  requestAnimationFrame(vizLoop);
+}
+requestAnimationFrame(vizLoop);
+
+/* ---------- copy email ---------- */
+$('copyMail').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText('stephinlijikochankal@gmail.com');b.textContent='Copied ✓'}catch(_){b.textContent='stephinlijikochankal@gmail.com'}setTimeout(()=>b.textContent='Copy email',2200)};
+
+/* ---------- background music: generated live with the Web Audio API ---------- */
+const music=(()=>{
+  let ctx=null,master=null,on=false,timer=null,bar=0;
+  // A minor-ish progression, frequencies in Hz
+  const chords=[[220,261.63,329.63,392],[174.61,220,261.63,329.63],[261.63,329.63,392,493.88],[196,246.94,293.66,392]];
+  const scale=[440,493.88,523.25,587.33,659.25,783.99,880];
+  function reverb(){const len=ctx.sampleRate*3.2,b=ctx.createBuffer(2,len,ctx.sampleRate);for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}const c=ctx.createConvolver();c.buffer=b;return c}
+  let wet;
+  function init(){
+    ctx=new (window.AudioContext||window.webkitAudioContext)();
+    master=ctx.createGain();master.gain.value=0;master.connect(ctx.destination);
+    wet=reverb();const wg=ctx.createGain();wg.gain.value=.55;wet.connect(wg);wg.connect(master);
+  }
+  function pad(freqs,t0,dur){
+    freqs.forEach((f,i)=>{
+      [-6,6].forEach(det=>{
+        const o=ctx.createOscillator(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+        o.type='sawtooth';o.frequency.value=f/2;o.detune.value=det;
+        lp.type='lowpass';lp.frequency.setValueAtTime(500,t0);lp.frequency.linearRampToValueAtTime(900,t0+dur/2);lp.frequency.linearRampToValueAtTime(500,t0+dur);
+        g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.022,t0+2.2);g.gain.setValueAtTime(.022,t0+dur-1.5);g.gain.linearRampToValueAtTime(0,t0+dur+1);
+        o.connect(lp);lp.connect(g);g.connect(master);g.connect(wet);o.start(t0);o.stop(t0+dur+1.2);
+      });
+    });
+    // sub bass
+    const b=ctx.createOscillator(),bg=ctx.createGain();b.type='sine';b.frequency.value=freqs[0]/4;
+    bg.gain.setValueAtTime(0,t0);bg.gain.linearRampToValueAtTime(.09,t0+1.5);bg.gain.linearRampToValueAtTime(0,t0+dur+.5);b.connect(bg);bg.connect(master);b.start(t0);b.stop(t0+dur+.6);
+  }
+  function pluck(f,t0,vol){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+1.6);
+    o.connect(g);g.connect(master);g.connect(wet);o.start(t0);o.stop(t0+1.7);
+  }
+  function schedule(){
+    const dur=8,t0=ctx.currentTime+.1,ch=chords[bar%chords.length];
+    pad(ch,t0,dur);
+    for(let i=0;i<8;i++){if(Math.random()<.55){const f=scale[Math.floor(Math.random()*scale.length)];pluck(f,t0+i*1+Math.random()*.08,.035)}}
+    bar++;
+  }
+  function start(){
+    if(!ctx)init();
+    ctx.resume();on=true;
+    master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(master.gain.value,ctx.currentTime);master.gain.linearRampToValueAtTime(.9,ctx.currentTime+3);
+    if(!timer){schedule();timer=setInterval(()=>{if(on)schedule()},8000)}
+    ui();
+  }
+  function stop(){
+    if(!ctx)return;on=false;
+    master.gain.cancelScheduledValues(ctx.currentTime);master.gain.setValueAtTime(master.gain.value,ctx.currentTime);master.gain.linearRampToValueAtTime(0,ctx.currentTime+1.2);
+    clearInterval(timer);timer=null;ui();
+  }
+  function blip(f){if(!on||!ctx)return;const t=ctx.currentTime;const o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.25);o.connect(g);g.connect(master);o.start(t);o.stop(t+.3)}
+  function ui(){$('snd').classList.toggle('on',on);$('snd').setAttribute('aria-pressed',on);$('sndT').textContent=on?'Sound on':'Sound off'}
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():on&&ctx.resume()});
+  return {start,stop,blip,get on(){return on}};
+})();
+$('snd').onclick=()=>music.on?music.stop():music.start();
+document.querySelectorAll('a,.pill').forEach(el=>el.addEventListener('pointerenter',()=>music.blip(880)));
+}
+</script>
+</body>
+</html>
